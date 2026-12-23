@@ -45,6 +45,7 @@ async function load() {
     if (!state.accounts.includes(state.current)) state.current = state.accounts[0] || '';
     renderPokemonFilter();
     renderStampFilter();
+    dropdowns.forEach(d => d.sync());
     render();
   } catch (err) {
     if (err.message === 'Sai API key') {
@@ -92,7 +93,15 @@ function renderAccountList() {
     .map(a => {
       const b = el('button', a.name === state.current ? 'active' : '');
       b.type = 'button';
-      b.append(el('span', '', a.name), el('span', '', `${a.done}/${state.rows.length}`));
+      const avatar = el('span', 'mini', [...a.name][0].toUpperCase());
+      avatar.style.background = colorOf(a.name);
+      const info = el('span', 'acc-info');
+      const bar = el('span', 'mini-bar');
+      const fill = el('i');
+      fill.style.width = (state.rows.length ? a.done / state.rows.length * 100 : 0) + '%';
+      bar.append(fill);
+      info.append(el('span', 'acc-name', a.name), bar);
+      b.append(avatar, info, el('span', 'acc-count', `${a.done}/${state.rows.length}`));
       b.onclick = () => selectAccount(a.name);
       const li = el('li');
       li.append(b);
@@ -102,6 +111,7 @@ function renderAccountList() {
 }
 
 function openPanel(open) {
+  if (open) closeDropdowns();
   $('panel').hidden = !open;
   $('accountBtn').setAttribute('aria-expanded', open);
   if (open) {
@@ -121,6 +131,67 @@ function selectAccount(name) {
 
 // Một ô có thể chứa nhiều pokemon, ví dụ "Wingull, Squirtle"
 const pokemonOf = row => row.pokemon.split(',').map(p => p.trim()).filter(Boolean);
+
+// Thay giao diện <select> bằng dropdown riêng có ô tìm kiếm
+const dropdowns = [];
+function enhanceSelect(select, onChange) {
+  const box = el('div', 'dd');
+  const btn = el('button', 'dd-btn');
+  const menu = el('div', 'dd-menu');
+  const search = el('input');
+  const list = el('ul');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', select.getAttribute('aria-label'));
+  search.type = 'search';
+  search.placeholder = 'Tìm...';
+  menu.hidden = true;
+  menu.append(search, list);
+  select.hidden = true;
+  select.after(box);
+  box.append(btn, menu);
+
+  const draw = () => {
+    const q = search.value.trim().toLowerCase();
+    const options = [...select.options].filter(o => o.text.toLowerCase().includes(q));
+    list.replaceChildren(...(options.length ? options.map(o => {
+      const item = el('button', o.value === select.value ? 'active' : '', o.text);
+      item.type = 'button';
+      item.onclick = () => {
+        select.value = o.value;
+        menu.hidden = true;
+        sync();
+        onChange();
+      };
+      const li = el('li');
+      li.append(item);
+      return li;
+    }) : [el('li', 'empty', 'Không tìm thấy')]));
+  };
+  const sync = () => {
+    btn.textContent = select.selectedOptions[0]?.text || '';
+    btn.classList.toggle('filtered', !!select.value);
+  };
+  btn.onclick = () => {
+    const open = menu.hidden;
+    closeDropdowns();
+    openPanel(false);
+    menu.hidden = !open;
+    if (open) {
+      search.value = '';
+      draw();
+      search.focus();
+    }
+  };
+  search.oninput = draw;
+  search.onkeydown = e => {
+    if (e.key === 'Enter') list.querySelector('button')?.click();
+  };
+  dropdowns.push({ box, menu, sync });
+}
+
+function closeDropdowns(except) {
+  dropdowns.forEach(d => { if (d.box !== except) d.menu.hidden = true; });
+}
 
 function renderPokemonFilter() {
   const selected = $('pokemonFilter').value;
@@ -146,7 +217,7 @@ function card(r) {
   const done = isCopied(r);
   const node = el('article', 'card' + (done ? ' done' : ''));
   const head = el('div', 'head');
-  head.append(el('span', '', `#${r.id} · ${r.prefecture}`), el('span', 'status', done ? '✓ Đã copy' : ''));
+  head.append(el('span', '', `#${r.id} · ${r.prefecture}`), el('span', 'status', done ? '✓ ĐÃ COPY' : 'CHƯA COPY'));
   const tags = el('div', 'tags');
   r.pokemon.split(',').forEach(p => tags.append(el('span', 'tag pokemon', p.trim())));
   tags.append(el('span', 'tag', r.stampName));
@@ -240,9 +311,11 @@ $('accountSearch').onkeydown = e => {
   if (e.key === 'Enter') $('accountList').querySelector('button')?.click();
 };
 document.addEventListener('click', e => {
-  if (!e.target.closest('.picker') && e.target.isConnected) openPanel(false);
+  if (!e.target.isConnected) return;
+  if (!e.target.closest('.picker')) openPanel(false);
+  closeDropdowns(e.target.closest('.dd'));
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') openPanel(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { openPanel(false); closeDropdowns(); } });
 
 $('copyAllBtn').onclick = () => copy(visibleRows().filter(r => !isCopied(r)));
 $('resetAllBtn').onclick = () => {
@@ -250,10 +323,18 @@ $('resetAllBtn').onclick = () => {
   if (confirm(`Reset ${rows.length} dòng của ${state.current}?`)) setStatus(rows, false);
 };
 $('reloadBtn').onclick = load;
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('themeBtn').textContent = theme === 'dark' ? '☀' : '☾';
+  localStorage.setItem('pl_theme', theme);
+}
+$('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+setTheme(localStorage.getItem('pl_theme') || 'dark');
 const refilter = () => { limit = PAGE; render(); };
 $('search').oninput = refilter;
-$('stampFilter').onchange = refilter;
-$('pokemonFilter').onchange = refilter;
+enhanceSelect($('pokemonFilter'), refilter);
+enhanceSelect($('stampFilter'), refilter);
 $('statusFilter').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
