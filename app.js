@@ -42,11 +42,16 @@ async function load() {
     const data = await api('list');
     state.accounts = data.accounts;
     state.rows = data.rows;
-    if (!state.accounts.includes(state.current)) state.current = state.accounts[0] || '';
+    const saved = localStorage.getItem('pl_account') || '';
+    state.current = state.accounts.includes(saved) ? saved : '';
     renderPokemonFilter();
     renderStampFilter();
     dropdowns.forEach(d => d.sync());
     render();
+    if (!state.current) {
+      openPanel(true);
+      $('newAccount').focus();
+    }
   } catch (err) {
     if (err.message === 'Sai API key') {
       apiKey = '';
@@ -233,7 +238,7 @@ function render() {
   const hasAccount = accountIndex() >= 0;
 
   document.documentElement.style.setProperty('--accent', colorOf(state.current));
-  $('accountName').textContent = state.current || 'Chưa có account';
+  $('accountName').textContent = state.current || 'Chọn hoặc tạo account';
   $('avatar').textContent = state.current ? [...state.current][0].toUpperCase() : '+';
 
   const total = state.rows.length;
