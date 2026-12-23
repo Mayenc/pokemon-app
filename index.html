@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokelid Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand"><span class="ball" aria-hidden="true"></span>Pokelid Tracker</div>
+      <button id="reloadBtn" class="ghost">↻ Tải lại</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="hero">
+      <div class="picker">
+        <button id="accountBtn" class="account" aria-expanded="false">
+          <span id="avatar" class="avatar">?</span>
+          <span class="who">
+            <small>ĐANG COPY CHO ACCOUNT</small>
+            <strong id="accountName">Chưa có account</strong>
+          </span>
+          <span class="change">Đổi ▾</span>
+        </button>
+        <div id="panel" class="panel" hidden>
+          <input id="accountSearch" type="search" placeholder="Tìm account..." autocomplete="off">
+          <ul id="accountList"></ul>
+          <form id="addForm">
+            <input id="newAccount" placeholder="Account Name mới" maxlength="50" autocomplete="off">
+            <button id="saveBtn" class="primary">Save</button>
+          </form>
+        </div>
+      </div>
+      <div class="progress">
+        <div class="stats">
+          <span><b id="doneCount">0</b> đã copy</span>
+          <span><b id="todoCount">0</b> còn lại</span>
+          <span id="percent">0%</span>
+        </div>
+        <div class="bar"><i id="barFill"></i></div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <input id="search" type="search" placeholder="Tìm tên, tỉnh, pokemon, toạ độ...">
+      <select id="pokemonFilter" aria-label="Lọc theo pokemon"></select>
+      <select id="stampFilter" aria-label="Lọc theo stampName"></select>
+      <div id="statusFilter" class="segmented">
+        <button data-value="all" class="active">Tất cả</button>
+        <button data-value="todo">Chưa copy</button>
+        <button data-value="done">Đã copy</button>
+      </div>
+      <div class="bulk">
+        <button id="copyAllBtn" class="primary">Copy all</button>
+        <button id="resetAllBtn" class="danger">Reset all</button>
+      </div>
+    </section>
+
+    <main id="list"></main>
+    <button id="moreBtn" class="more" hidden>Xem thêm</button>
+  </div>
+
+  <div id="toast" hidden></div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
