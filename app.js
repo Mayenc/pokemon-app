@@ -69,12 +69,14 @@ function visibleRows() {
   const q = $('search').value.trim().toLowerCase();
   const stamp = $('stampFilter').value;
   const pokemon = $('pokemonFilter').value;
-  return state.rows.filter(r =>
+  const rows = state.rows.filter(r =>
     (!q || [r.id, r.name, r.prefecture, r.pokemon, r.stampName, r.coordinates].join(' ').toLowerCase().includes(q)) &&
     (!stamp || r.stampName === stamp) &&
     (!pokemon || pokemonOf(r).includes(pokemon)) &&
     (status === 'all' || (status === 'done') === isCopied(r))
   );
+  // Dòng đã copy xuống cuối, các dòng còn lại giữ nguyên thứ tự
+  return rows.sort((a, b) => isCopied(a) - isCopied(b));
 }
 
 function el(tag, className, text) {
