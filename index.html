@@ -5,16 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Poke App</title>
   <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0a0d14">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header class="topbar">
     <div class="wrap">
       <div class="brand"><span class="ball" aria-hidden="true"></span>Poke App</div>
       <div class="actions">
+        <span id="syncState" class="sync"></span>
+        <button id="statsBtn" class="ghost" title="Thống kê">Thống kê</button>
         <button id="themeBtn" class="ghost" title="Đổi nền sáng / tối">☀</button>
         <button id="reloadBtn" class="ghost">Tải lại</button>
       </div>
@@ -53,6 +58,7 @@
 
     <section class="toolbar">
       <input id="search" type="search" placeholder="Tìm tên, tỉnh, pokemon, toạ độ...">
+      <select id="prefectureFilter" aria-label="Lọc theo tỉnh"></select>
       <select id="pokemonFilter" aria-label="Lọc theo pokemon"></select>
       <select id="stampFilter" aria-label="Lọc theo stampName"></select>
       <div id="statusFilter" class="segmented">
@@ -60,6 +66,7 @@
         <button data-value="todo">Chưa copy</button>
         <button data-value="done">Đã copy</button>
       </div>
+      <button id="clearBtn" hidden>Xoá lọc</button>
       <div class="bulk">
         <button id="copyAllBtn" class="primary">Copy all</button>
         <button id="resetAllBtn" class="danger">Reset all</button>
@@ -70,8 +77,28 @@
     <button id="moreBtn" class="more" hidden>Xem thêm</button>
   </div>
 
+  <button id="nextBtn" class="primary next" disabled>
+    <span id="nextTitle">Copy điểm tiếp theo</span>
+    <small id="nextName"></small>
+  </button>
+
+  <dialog id="statsDialog">
+    <div class="dialog-head">
+      <strong>Thống kê tiến độ</strong>
+      <button id="statsClose">Đóng</button>
+    </div>
+    <div id="statsTabs" class="segmented">
+      <button data-tab="account">Account</button>
+      <button data-tab="prefecture">Tỉnh</button>
+      <button data-tab="pokemon">Pokemon</button>
+      <button data-tab="stampName">stampName</button>
+    </div>
+    <p id="statsNote"></p>
+    <ul id="statsList"></ul>
+  </dialog>
+
   <div id="toast" hidden></div>
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
